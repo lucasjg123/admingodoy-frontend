@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -33,7 +34,11 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
     now.getFullYear(),
     now.getMonth() - 1
   ).getMonth();
-  const defaultMonth = mesesLista[previousMonthIndex];
+  // const defaultMonth = mesesLista[previousMonthIndex];
+  const defaultMonth =
+    depto.id_edif === 5 || depto.id_edif === 6
+      ? mesesLista[now.getMonth()]
+      : mesesLista[previousMonthIndex];
   const saludo = hour < 12 ? 'Buenos días' : 'Buenas tardes';
 
   const methods = useForm<ReciboFormValues>({
@@ -86,7 +91,11 @@ const Recibo = ({ depto, onClose }: ReciboProps) => {
           <FormProvider {...methods}>
             <form onSubmit={methods.handleSubmit(onSubmit)}>
               <DialogHeader>
-                <DialogTitle>Enviar Recibo</DialogTitle>
+                <DialogTitle>
+                  RECIBO: {depto.edificios.nom_edif.toUpperCase()}{' '}
+                  {depto.piso_depto} {depto.letra_depto}
+                </DialogTitle>
+                <DialogDescription />
               </DialogHeader>
 
               <ReciboContent

@@ -28,7 +28,7 @@ export const RowCreate = ({
 }: Props) => {
   return (
     <TableRow>
-      <TableCell>
+      <TableCell className='align-top'>
         <FormInput
           value={formData.nom_tit}
           onChange={(e) =>
@@ -38,7 +38,7 @@ export const RowCreate = ({
         />
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <FormInput
           value={formData.ape_tit ?? ''}
           onChange={(e) =>
@@ -48,7 +48,7 @@ export const RowCreate = ({
         />
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <FormInput
           value={formData.email_tit ?? ''}
           onChange={(e) =>
@@ -58,14 +58,15 @@ export const RowCreate = ({
         />
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <Select
           value={formData.rol_tit}
           onValueChange={(value) =>
-            setFormData({
-              ...formData,
+            setFormData((prev) => ({
+              ...prev,
               rol_tit: value as CreateTitular['rol_tit'],
-            })
+              email_tit: value === 'TITULAR' ? null : prev.email_tit,
+            }))
           }
         >
           <SelectTrigger>
@@ -81,7 +82,7 @@ export const RowCreate = ({
         </Select>
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <div className='flex gap-2'>
           <Button size='sm' onClick={onValidate}>
             ✔

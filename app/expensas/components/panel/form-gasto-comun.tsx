@@ -11,6 +11,8 @@ import { useToastError } from '@/hooks/use-toast-error';
 import { toast } from 'sonner';
 import { useExpensasStore } from '@/stores/expensa-store';
 import { updateGastoComunSchema } from '@/lib/schemas/gasto-comun.schema';
+import { useState } from 'react';
+import ModalSend from './modal/modal-send';
 
 const FormGastoComun = () => {
   const selectedEdificio = useEdificioStore((state) => state.selectedEdificio);
@@ -21,6 +23,7 @@ const FormGastoComun = () => {
     error: updateError,
   } = useUpdateGastoComun();
   const { triggerRefetch } = useExpensasStore();
+  const [openModal, setOpenModal] = useState(false);
 
   useToastError(error);
   useToastError(updateError);
@@ -64,73 +67,89 @@ const FormGastoComun = () => {
     }
   };
 
+  // abrir modal para cargar pdf y presionar enviar
+  const handleSend = () => {};
+
   return (
-    <CardContent>
-      <form className='flex flex-col' onSubmit={handleSubmit}>
-        <div className='flex flex-col sm:flex-row gap-6 justify-center'>
-          <div className='flex items-center gap-2'>
-            <Label htmlFor='monto' className='whitespace-nowrap'>
-              Monto: $
-            </Label>
-            <Input
-              id='monto'
-              name='monto'
-              type='number'
-              required
-              defaultValue={gastoComun?.monto_gc ?? undefined}
-            />
+    <>
+      <CardContent>
+        <form className='flex flex-col' onSubmit={handleSubmit}>
+          <div className='flex flex-col sm:flex-row gap-6 justify-center'>
+            <div className='flex items-center gap-2'>
+              <Label htmlFor='monto' className='whitespace-nowrap'>
+                Monto: $
+              </Label>
+              <Input
+                id='monto'
+                name='monto'
+                type='number'
+                required
+                defaultValue={gastoComun?.monto_gc ?? undefined}
+              />
+            </div>
+
+            <div className='flex items-center gap-2'>
+              <Label htmlFor='interes' className='whitespace-nowrap'>
+                Interés: %
+              </Label>
+              <Input
+                id='interes'
+                name='interes'
+                type='number'
+                step='0.01'
+                required
+                defaultValue={gastoComun?.interes_gc ?? undefined}
+              />
+            </div>
           </div>
 
-          <div className='flex items-center gap-2'>
-            <Label htmlFor='interes' className='whitespace-nowrap'>
-              Interés: %
-            </Label>
-            <Input
-              id='interes'
-              name='interes'
-              type='number'
-              step='0.01'
-              required
-              defaultValue={gastoComun?.interes_gc ?? undefined}
-            />
-          </div>
-        </div>
+          <div className='flex flex-col sm:flex-row gap-6 justify-center mt-3'>
+            <div className='flex items-center gap-2'>
+              <Label htmlFor='vto1' className='whitespace-nowrap'>
+                Vto 1:
+              </Label>
+              <Input
+                id='vto1'
+                name='vto1'
+                type='date'
+                required
+                defaultValue={toDateInputValue(gastoComun?.vto1_gc)}
+              />
+            </div>
 
-        <div className='flex flex-col sm:flex-row gap-6 justify-center mt-3'>
-          <div className='flex items-center gap-2'>
-            <Label htmlFor='vto1' className='whitespace-nowrap'>
-              Vto 1:
-            </Label>
-            <Input
-              id='vto1'
-              name='vto1'
-              type='date'
-              required
-              defaultValue={toDateInputValue(gastoComun?.vto1_gc)}
-            />
+            <div className='flex items-center gap-2'>
+              <Label htmlFor='vto2' className='whitespace-nowrap'>
+                Vto 2:
+              </Label>
+              <Input
+                id='vto2'
+                name='vto2'
+                type='date'
+                defaultValue={toDateInputValue(gastoComun?.vto2_gc)}
+                required
+              />
+            </div>
           </div>
 
-          <div className='flex items-center gap-2'>
-            <Label htmlFor='vto2' className='whitespace-nowrap'>
-              Vto 2:
-            </Label>
-            <Input
-              id='vto2'
-              name='vto2'
-              type='date'
-              defaultValue={toDateInputValue(gastoComun?.vto2_gc)}
-              required
-            />
+          <div className='flex justify-center w-full mt-4'>
+            <Button disabled={updating} type='submit'>
+              Guardar
+            </Button>
+            <Button
+              variant={'link'}
+              className='ms-2'
+              onClick={(e) => {
+                e.preventDefault();
+                setOpenModal(true);
+              }}
+            >
+              Enviar
+            </Button>
           </div>
-        </div>
-
-        <div className='flex justify-center w-full mt-4'>
-          <Button disabled={updating} type='submit'>
-            Guardar
-          </Button>
-        </div>
-      </form>
-    </CardContent>
+        </form>
+      </CardContent>
+      {openModal && <ModalSend onClose={() => setOpenModal(false)} />}
+    </>
   );
 };
 

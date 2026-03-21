@@ -5,14 +5,10 @@ import {
   departamentoSinEdificioSchema,
 } from '../schemas/departamento.schema';
 import { api } from './axios';
-
-type SearchParams = {
-  nombre?: string;
-  apellido?: string;
-};
+import { SearchFilters } from '@/types/search.types';
 
 export async function getDepartamentos(
-  params?: SearchParams
+  params?: SearchFilters
 ): Promise<DepartamentoList> {
   const { data } = await api.get('/departamentos/search', {
     params, // 👈 Axios arma ?nombre=... automáticamente

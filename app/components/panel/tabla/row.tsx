@@ -37,7 +37,7 @@ export const Row = ({
 }: Props) => {
   return (
     <TableRow className='align-top'>
-      <TableCell>
+      <TableCell className='align-top'>
         <FormInput
           value={isEditing ? formData.nom_tit : titular.nom_tit}
           disabled={!isEditing}
@@ -48,7 +48,7 @@ export const Row = ({
         />
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <FormInput
           value={isEditing ? formData.ape_tit ?? '' : titular.ape_tit ?? ''}
           disabled={!isEditing}
@@ -59,7 +59,7 @@ export const Row = ({
         />
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <FormInput
           value={isEditing ? formData.email_tit ?? '' : titular.email_tit ?? ''}
           disabled={!isEditing}
@@ -70,15 +70,16 @@ export const Row = ({
         />
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         <Select
           value={isEditing ? formData.rol_tit : titular.rol_tit}
           disabled={!isEditing}
           onValueChange={(value) =>
-            setFormData({
-              ...formData,
+            setFormData((prev) => ({
+              ...prev,
               rol_tit: value as CreateTitular['rol_tit'],
-            })
+              email_tit: value === 'TITULAR' ? null : prev.email_tit,
+            }))
           }
         >
           <SelectTrigger>
@@ -95,7 +96,7 @@ export const Row = ({
         </Select>
       </TableCell>
 
-      <TableCell>
+      <TableCell className='align-top'>
         {isEditing ? (
           <div className='flex gap-2'>
             <Button size='sm' onClick={onValidate}>

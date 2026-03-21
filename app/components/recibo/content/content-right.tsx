@@ -3,6 +3,7 @@ import { ReciboFormValues } from '@/lib/schemas/recibo.schema';
 import { Titular } from '@/lib/schemas/titulares.schema';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { useEffect } from 'react';
 
 type Props = {
   titular: Titular;
@@ -11,8 +12,13 @@ type Props = {
 const ContentRight = ({ titular }: Props) => {
   const {
     register,
+    setFocus,
     formState: { errors },
   } = useFormContext<ReciboFormValues>();
+
+  useEffect(() => {
+    setFocus('monto');
+  }, [setFocus]);
 
   return (
     <div className='space-y-4 border p-4 rounded-md'>

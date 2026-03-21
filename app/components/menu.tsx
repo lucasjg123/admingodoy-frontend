@@ -11,22 +11,41 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SearchFilters } from '@/types/search.types';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import { useEdificios } from '@/hooks/use-edificios';
 
 type MenuProps = {
   onSearch: (filters: SearchFilters) => void;
   onClickPanel: () => void;
+  dialogOpen: boolean;
 };
 
-const Menu = ({ onSearch, onClickPanel }: MenuProps) => {
+const Menu = ({ onSearch, onClickPanel, dialogOpen }: MenuProps) => {
+  const { edificios, error, loading } = useEdificios();
   const [filters, setFilters] = useState<SearchFilters>({
     nombre: '',
     apellido: '',
+    id_edif: undefined,
   });
+  const apellidoRef = useRef<HTMLInputElement>(null);
 
   const handleSearch = () => {
     onSearch(filters);
   };
+  const handleClear = () => {
+    setFilters({
+      nombre: '',
+      apellido: '',
+      id_edif: undefined,
+    });
+  };
+
+  useEffect(() => {
+    if (!dialogOpen) {
+      apellidoRef.current?.focus();
+    }
+  }, [dialogOpen]);
 
   return (
     <CardHeader className='flex'>
@@ -45,6 +64,7 @@ const Menu = ({ onSearch, onClickPanel }: MenuProps) => {
         }}
       />
       <Input
+        ref={apellidoRef}
         className='w-44'
         placeholder='Apellido'
         value={filters.apellido}
@@ -54,60 +74,48 @@ const Menu = ({ onSearch, onClickPanel }: MenuProps) => {
             apellido: e.target.value,
           }))
         }
+        autoFocus
         onKeyDown={(e) => {
           if (e.key === 'Enter') handleSearch();
         }}
       />
-      <Select value='3'>
+      <Select
+        value={filters.id_edif?.toString() ?? ''}
+        onValueChange={(value) =>
+          setFilters((prev) => ({
+            ...prev,
+            id_edif: Number(value),
+          }))
+        }
+      >
         <SelectTrigger className='w-full max-w-48'>
-          <SelectValue placeholder='Seleccionar Edificio' />
+          <SelectValue placeholder='Edificio' />
         </SelectTrigger>
 
         <SelectContent>
           <SelectGroup>
             <SelectLabel>Edificios</SelectLabel>
 
-            <SelectItem key='3' value='3'>
-              mandioca
-            </SelectItem>
+            {edificios.map((edificio) => (
+              <SelectItem
+                key={edificio.id_edif}
+                value={edificio.id_edif.toString()}
+              >
+                {edificio.nom_edif}
+              </SelectItem>
+            ))}
           </SelectGroup>
         </SelectContent>
       </Select>
-      <Select value='3'>
-        <SelectTrigger className='w-full max-w-48'>
-          <SelectValue placeholder='Seleccionar Edificio' />
-        </SelectTrigger>
 
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Edificios</SelectLabel>
-
-            <SelectItem key='3' value='3'>
-              mandioca
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      <Select value='3'>
-        <SelectTrigger className='w-full max-w-48'>
-          <SelectValue placeholder='Seleccionar Edificio' />
-        </SelectTrigger>
-
-        <SelectContent>
-          <SelectGroup>
-            <SelectLabel>Edificios</SelectLabel>
-
-            <SelectItem key='3' value='3'>
-              mandioca
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
       <CardAction>
         <Button onClick={handleSearch} className='me-3'>
           Buscar
         </Button>
-        <Button onClick={() => onClickPanel()}>Panel</Button>
+        <Button className='me-3' onClick={() => onClickPanel()}>
+          Panel
+        </Button>
+        <Button onClick={handleClear}>Limpiar</Button>
       </CardAction>
     </CardHeader>
   );

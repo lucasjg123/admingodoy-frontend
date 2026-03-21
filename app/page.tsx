@@ -15,9 +15,10 @@ export default function Home() {
   const [selectedDepto, setSelectedDepto] = useState<Departamento | null>(null);
   const [openRecibo, setOpenRecibo] = useState(false);
   const [openPanel, setOpenPanel] = useState(false);
+  const dialogOpen = openRecibo || openPanel;
 
   const handleRowClick = (depto: Departamento) => {
-    if (!depto.departamentos_titulares[0].titulares.email_tit) {
+    if (!depto.departamentos_titulares[0]?.titulares.email_tit) {
       toast.error('El titular no tiene email');
       return;
     }
@@ -28,7 +29,11 @@ export default function Home() {
 
   return (
     <Card className='max-w-7xl mx-auto mt-5'>
-      <Menu onSearch={search} onClickPanel={() => setOpenPanel(true)} />
+      <Menu
+        onSearch={search}
+        onClickPanel={() => setOpenPanel(true)}
+        dialogOpen={dialogOpen}
+      />
       <Tabla
         data={departamentos}
         loading={loading}
